@@ -28,6 +28,9 @@ Defines the semantic token vocabulary as a brand-agnostic structure:
 One target per product. Each provides a single concrete instance of `ESDSTheme` (e.g. `ESDSTheme.mail`) that maps every semantic token to the primitive values for that brand, in both light and dark mode.
 This is the layer app code actually consumes.
 
+### `ESDSTypography`
+The Infomaniak Sans font, exposed with the names, sizes and weights of the system text styles (`ESDSFont.largeTitle` to `.caption2`, plus `ESDSUIFont` and `ESDSNSFont`). This target is written by hand, unlike the generated ones above, and is opt-in because it embeds the font files (~1.8 MB).
+
 ### `CatalogApp/`
 A small SwiftUI app scaffold (iOS/macOS) meant to visually browse and QA the tokens/themes exposed by the Design System.
 
@@ -66,3 +69,37 @@ struct BannerView: View {
 ```
 
 Swap `ESDSTheme.mail` for `.kdrive`, `.kchat`, `.calendar`, etc. to theme a different app — the token names stay identical across brands.
+
+## Typography
+
+Add the `ESDSTypography` product, then set the font once at the root of the app:
+
+```swift
+import ESDSTypography
+import SwiftUI
+
+@main
+struct MyApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .font(ESDSFont.body) // Default font of every text without an explicit one
+        }
+    }
+}
+```
+
+Then use the other system text styles where needed:
+
+```swift
+Text("Title").font(ESDSFont.title2)
+Text("Caption").font(ESDSFont.caption)
+label.font = ESDSUIFont.body // UIKit, with adjustsFontForContentSizeCategory = true
+textField.font = ESDSNSFont.body // AppKit
+```
+
+- `ESDSFont` has every system text style (`largeTitle`, `title`, `title2`, `title3`, `headline`, `subheadline`, `body`, `callout`, `footnote`, `caption`, `caption2`) with Apple's default size and weight (macOS sizes on macOS); only the font changes. `ESDSUIFont` and `ESDSNSFont` expose the same styles for UIKit and AppKit.
+- Each enum is self-contained and registers the font on first use, so `UIAppFonts` isn't needed.
+- Text scales with Dynamic Type. `ESDSUIFont` also gets heavier when Bold Text is enabled; SwiftUI custom fonts don't.
+- `.font(.body)`, `.font(.headline)`, etc. still use the system font.
+- System chrome (navigation titles, tab bars, bar buttons, alerts, menus, system sheets) keeps the system font.
